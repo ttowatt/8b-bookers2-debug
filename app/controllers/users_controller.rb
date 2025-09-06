@@ -1,0 +1,61 @@
+class UsersController < ApplicationController
+  before_action :ensure_correct_user, only: [:edit, :update]
+
+  def show
+    @user = User.find(params[:id])
+    @books = @user.books
+    @book = Book.new
+
+    @posts_counts = []
+    (6.downto(0)).each do |i|
+      @posts_counts << @user.books.where(created_at: i.day.ago.all_day).count
+    end
+  end
+
+  def index
+    @users = User.all
+    @user = current_user
+    @book = Book.new
+  end
+
+  def edit
+    @user = User.find(params[:id])
+    @box = Book.new
+  end
+
+  def update
+    @box = User.new
+    if @user.update(user_params)
+      redirect_to user_path(@user), notice: "You have updated user successfully."
+    else
+      @books = Book.all
+      render "edit"
+    end
+  end
+
+  def following
+    @user = User.find(params[:id])
+    @users = @user.following
+  end
+
+  def followers
+    @user = User.find(params[:id])
+    @users = @user.followers
+  end
+  
+  private
+
+  def user_params
+    params.require(:user).permit(:name, :introduction, :profile_image)
+  end
+
+  def ensure_correct_user
+    @user = User.find(params[:id])
+    unless @user == current_user
+    redirect_to user_path(current_user)
+    end
+  end
+
+
+
+end
